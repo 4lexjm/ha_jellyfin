@@ -130,25 +130,21 @@ def _setup_homeassistant_mock():
             return {"type": "abort", "reason": reason}
 
     class OptionsFlow:
+        handler: str
+
+        @property
+        def config_entry(self):
+            return self.hass.config_entries.async_get_known_entry(self.handler)
+
         def async_create_entry(self, title="", data=None):
             return {"type": "create_entry", "data": data}
 
         def async_show_form(self, step_id, data_schema, errors=None):
             return {"type": "form", "step_id": step_id, "errors": errors or {}}
 
-    class HandlersDict(dict):
-        def register(self, domain):
-            def decorator(cls):
-                self[domain] = cls
-                return cls
-
-            return decorator
-
     ha_config_entries.ConfigEntry = ConfigEntry
     ha_config_entries.ConfigFlow = ConfigFlow
     ha_config_entries.OptionsFlow = OptionsFlow
-    ha_config_entries.CONN_CLASS_LOCAL_PUSH = "local_push"
-    ha_config_entries.HANDLERS = HandlersDict()
 
     # config_validation
     def entity_id(val):
@@ -300,6 +296,10 @@ def _setup_homeassistant_mock():
     class SensorEntity:
         hass = None
         entity_id = "sensor.test"
+
+        @property
+        def state(self):
+            return self.native_value
 
         def async_write_ha_state(self):
             pass

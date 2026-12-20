@@ -1,5 +1,5 @@
 aiohttp
-jellyfin-apiclient-python>=1.16.0
+jellyfin-apiclient-python>=1.21.0
 pytest
 pytest-asyncio
 ruff

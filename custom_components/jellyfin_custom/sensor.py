@@ -101,11 +101,6 @@ class JellyfinSensor(SensorEntity):
         return STATE_ON if self.jelly_cm.is_available else STATE_OFF
 
     @property
-    def state(self) -> str:
-        """Return legacy state string."""
-        return self.native_value
-
-    @property
     def extra_state_attributes(self):
         """Return extra state attributes."""
         info = self.jelly_cm.info or {}

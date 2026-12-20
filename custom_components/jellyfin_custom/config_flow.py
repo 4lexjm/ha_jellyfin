@@ -59,18 +59,16 @@ async def _validate_input(hass: HomeAssistant, data: dict[str, Any]) -> dict[str
         raise CannotConnect(str(err)) from err
 
 
-@config_entries.HANDLERS.register(DOMAIN)
 class JellyfinFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
     """Config flow for Jellyfin component."""
 
     VERSION = 1
-    CONNECTION_CLASS = config_entries.CONN_CLASS_LOCAL_PUSH
 
     @staticmethod
     @callback
     def async_get_options_flow(config_entry):
         """Jellyfin options callback."""
-        return JellyfinOptionsFlowHandler(config_entry)
+        return JellyfinOptionsFlowHandler()
 
     def __init__(self):
         """Init JellyfinFlowHandler."""
@@ -144,17 +142,9 @@ class JellyfinFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
 class JellyfinOptionsFlowHandler(config_entries.OptionsFlow):
     """Option flow for Jellyfin component."""
 
-    def __init__(self, config_entry):
+    def __init__(self) -> None:
         """Init JellyfinOptionsFlowHandler."""
-        self._config_entry = config_entry
-        self._errors = {}
-        data = {**config_entry.data, **config_entry.options}
-        self._url = data.get(CONF_URL)
-        self._username = data.get(CONF_USERNAME)
-        self._password = data.get(CONF_PASSWORD, "")
-        self._verify_ssl = data.get(CONF_VERIFY_SSL, DEFAULT_VERIFY_SSL)
-        self._generate_upcoming = data.get(CONF_GENERATE_UPCOMING, False)
-        self._generate_yamc = data.get(CONF_GENERATE_YAMC, False)
+        self._errors: dict[str, str] = {}
 
     async def async_step_init(self, user_input=None):
         """Manage the options."""
@@ -177,13 +167,25 @@ class JellyfinOptionsFlowHandler(config_entries.OptionsFlow):
                 _LOGGER.error("Unexpected error in options flow: %s", err)
                 self._errors["base"] = "unknown"
 
+        current = {**self.config_entry.data, **self.config_entry.options}
+        defaults = user_input if user_input is not None else current
+
         data_schema = {
-            vol.Required(CONF_URL, default=self._url): str,
-            vol.Required(CONF_USERNAME, default=self._username): str,
-            vol.Optional(CONF_PASSWORD, default=self._password): str,
-            vol.Optional(CONF_VERIFY_SSL, default=self._verify_ssl): bool,
-            vol.Optional(CONF_GENERATE_UPCOMING, default=self._generate_upcoming): bool,
-            vol.Optional(CONF_GENERATE_YAMC, default=self._generate_yamc): bool,
+            vol.Required(CONF_URL, default=defaults.get(CONF_URL)): str,
+            vol.Required(CONF_USERNAME, default=defaults.get(CONF_USERNAME)): str,
+            vol.Optional(CONF_PASSWORD, default=defaults.get(CONF_PASSWORD, "")): str,
+            vol.Optional(
+                CONF_VERIFY_SSL,
+                default=defaults.get(CONF_VERIFY_SSL, DEFAULT_VERIFY_SSL),
+            ): bool,
+            vol.Optional(
+                CONF_GENERATE_UPCOMING,
+                default=defaults.get(CONF_GENERATE_UPCOMING, False),
+            ): bool,
+            vol.Optional(
+                CONF_GENERATE_YAMC,
+                default=defaults.get(CONF_GENERATE_YAMC, False),
+            ): bool,
         }
 
         return self.async_show_form(

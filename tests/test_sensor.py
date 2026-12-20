@@ -25,6 +25,7 @@ def test_sensor_properties_and_safe_fallbacks():
 
     sensor = JellyfinSensor(mock_manager)
 
+    assert "state" not in JellyfinSensor.__dict__
     assert sensor.unique_id == "server-id-abc"
     assert sensor.name == "Jellyfin MyMediaServer"
     assert sensor.native_value == STATE_ON
