@@ -17,7 +17,6 @@ from custom_components.jellyfin_custom.config_flow import (
     CannotConnect,
     InvalidAuth,
     JellyfinFlowHandler,
-    JellyfinOptionsFlowHandler,
 )
 
 
@@ -97,6 +96,8 @@ async def test_config_flow_invalid_auth():
 @pytest.mark.asyncio
 async def test_options_flow():
     """Test options flow handling."""
+    assert not hasattr(JellyfinFlowHandler, "CONNECTION_CLASS")
+
     config_entry = ConfigEntry(
         data={
             CONF_URL: "http://192.168.1.100:8096",
@@ -105,8 +106,10 @@ async def test_options_flow():
             CONF_VERIFY_SSL: True,
         }
     )
-    flow = JellyfinOptionsFlowHandler(config_entry)
+    flow = JellyfinFlowHandler.async_get_options_flow(config_entry)
     flow.hass = MagicMock()
+    flow.handler = config_entry.entry_id
+    flow.hass.config_entries.async_get_known_entry = MagicMock(return_value=config_entry)
 
     # Initial form
     form_result = await flow.async_step_init()

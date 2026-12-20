@@ -1,5 +1,13 @@
 ## Changelog
 
+### 1.3.0
+
+- Raise `jellyfin-apiclient-python` requirement to `>=1.21.0` (aligned with Home Assistant 2026.12)
+- Remove deprecated `CONN_CLASS_LOCAL_PUSH` and redundant `HANDLERS.register` in config flow
+- Modernize `OptionsFlow` to use native `self.config_entry` without passing `config_entry` to `__init__`
+- Remove override of `@final` `SensorEntity.state` property (relying on `native_value`)
+- Add manifest `categories` and fix brand image dimensions (`256x256` `icon.png`, `512x512` `icon@2x.png`, remove duplicate `logo.png`)
+
 ### 1.2.0
 
 - Jellyfin 12.0 / 12.1 compatibility: update authentication to use `ApiKey` parameter and headers (resolving 401 Unauthorized errors caused by deprecated legacy auth removal)
