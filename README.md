@@ -1,5 +1,7 @@
 # ha_jellyfin
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/4lexjm/ha_jellyfin/badge)](https://scorecard.dev/viewer/?uri=github.com/4lexjm/ha_jellyfin)
+
 Jellyfin integration for Home Assistant.
 
 Forked version to solve the name conflict with the official Jellyfin integration.
